@@ -1,0 +1,50 @@
+{
+  "id": "syn-hitec-nims",
+  "name": "SYNTHETIC route 1: Hitec City area to NIMS Punjagutta",
+  "synthetic": true,
+  "note": "SYNTHETIC. Straight lines between approximate landmark coordinates typed from memory. Not real roads, not a real ambulance, not recorded data. Speeds are invented to exercise the software. Slow zones (under 10 km/h) are deliberate, to exercise the low-speed metric.",
+  "vehicle": "SYN-01",
+  "destinationId": "nims",
+  "points": [
+    {
+      "lat": 17.4435,
+      "lon": 78.3772,
+      "kmh": 55
+    },
+    {
+      "lat": 17.4326,
+      "lon": 78.4071,
+      "kmh": 55
+    },
+    {
+      "lat": 17.42943,
+      "lon": 78.41581,
+      "kmh": 6
+    },
+    {
+      "lat": 17.429,
+      "lon": 78.417,
+      "kmh": 50
+    },
+    {
+      "lat": 17.414,
+      "lon": 78.435,
+      "kmh": 55
+    },
+    {
+      "lat": 17.4184,
+      "lon": 78.44292,
+      "kmh": 8
+    },
+    {
+      "lat": 17.419,
+      "lon": 78.444,
+      "kmh": 50
+    },
+    {
+      "lat": 17.4239,
+      "lon": 78.4506,
+      "kmh": 0
+    }
+  ]
+}

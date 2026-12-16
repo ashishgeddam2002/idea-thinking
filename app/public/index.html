@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ambulance run tracker (Stage A)</title><link rel="stylesheet" href="/static/app.css"></head>
+<body><main>
+<h1>Ambulance run tracker <span class="chip">Stage A pilot software</span></h1>
+<p>Crew phone tracks a run, a dispatcher watches it live, a hospital or family opens a read-only ETA link, and the operator gets a response-time report.</p>
+<div class="card"><h2>Open</h2>
+<p><a href="/crew">Crew page</a> (phone, needs the operator code)</p>
+<p>Dispatcher board: <code>/dispatch?key=…</code> and report: <code>/report?key=…</code>. The key is printed in the terminal when the server starts.</p>
+<p>ETA links look like <code>/track/&lt;id&gt;</code> and are shared from the dispatcher board.</p></div>
+<div class="banner">Demo data on this server is <strong>synthetic</strong> (replayed by <code>npm run demo</code>). It is not a real ambulance.</div>
+<p class="muted">No patient or caller data is collected. See PRIVACY.md. ETAs are estimates.</p>
+</main></body></html>

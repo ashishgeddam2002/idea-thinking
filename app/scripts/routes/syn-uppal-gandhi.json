@@ -1,0 +1,45 @@
+{
+  "id": "syn-uppal-gandhi",
+  "name": "SYNTHETIC route 2: Uppal area to Gandhi Hospital",
+  "synthetic": true,
+  "note": "SYNTHETIC. Straight lines between approximate landmark coordinates typed from memory. Not real roads, not a real ambulance, not recorded data. Speeds are invented to exercise the software. Slow zones (under 10 km/h) are deliberate, to exercise the low-speed metric.",
+  "vehicle": "SYN-02",
+  "destinationId": "gandhi",
+  "points": [
+    {
+      "lat": 17.4058,
+      "lon": 78.5591,
+      "kmh": 50
+    },
+    {
+      "lat": 17.4283,
+      "lon": 78.5326,
+      "kmh": 55
+    },
+    {
+      "lat": 17.42892,
+      "lon": 78.52151,
+      "kmh": 7
+    },
+    {
+      "lat": 17.429,
+      "lon": 78.52,
+      "kmh": 50
+    },
+    {
+      "lat": 17.425,
+      "lon": 78.51,
+      "kmh": 55
+    },
+    {
+      "lat": 17.42342,
+      "lon": 78.50006,
+      "kmh": 5
+    },
+    {
+      "lat": 17.4232,
+      "lon": 78.4987,
+      "kmh": 0
+    }
+  ]
+}

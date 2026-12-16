@@ -1,0 +1,10 @@
+{
+  "_note": "ILLUSTRATIVE destination list for demos. Names are public hospitals in Hyderabad; coordinates are APPROXIMATE, typed from memory and NOT surveyed or verified. Replace with a checked list (e.g. read from OpenStreetMap or by standing at the casualty gate) before any real use. The last entry is a fake point used by the synthetic demo routes.",
+  "hospitals": [
+    { "id": "nims", "name": "NIMS, Punjagutta (approx. location)", "lat": 17.4239, "lon": 78.4506 },
+    { "id": "ogh", "name": "Osmania General Hospital, Afzalgunj (approx. location)", "lat": 17.3708, "lon": 78.4741 },
+    { "id": "gandhi", "name": "Gandhi Hospital, Musheerabad (approx. location)", "lat": 17.4232, "lon": 78.4987 },
+    { "id": "niloufer", "name": "Niloufer Hospital, Red Hills (approx. location)", "lat": 17.3990, "lon": 78.4632 },
+    { "id": "demo-west", "name": "DEMO destination, Gachibowli (synthetic point, not a hospital)", "lat": 17.4401, "lon": 78.3489 }
+  ]
+}
