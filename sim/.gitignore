@@ -1,0 +1,5 @@
+network/osm_raw/
+runs/
+__pycache__/
+*.pyc
+.pytest_cache/
