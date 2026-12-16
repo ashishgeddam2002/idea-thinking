@@ -1,0 +1,67 @@
+{
+  "clock_ms": 1800000000000,
+  "steps": [
+    {
+      "t_ms": 1800000000000,
+      "ambulance_x": 0,
+      "raw": "{\"v\":1,\"kid\":\"fixture-key-1\",\"vehicle\":\"AMB-017\",\"seq\":1800000000000,\"t\":1800000000,\"t_ms\":1800000000000,\"ttl_s\":10,\"state\":\"EMERGENCY_RUN\",\"siren\":true,\"map\":\"synthetic\",\"lookahead_m\":720,\"segments\":[{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":0,\"s1_m\":120,\"eta_s\":0,\"eta_end_s\":10,\"geom\":[[17.40008,78.45],[17.40008,78.45047],[17.40008,78.45094],[17.40008,78.45113]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":120,\"s1_m\":240,\"eta_s\":10,\"eta_end_s\":20,\"geom\":[[17.40008,78.45113],[17.40008,78.45141],[17.40008,78.45188],[17.40008,78.45226]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":240,\"s1_m\":360,\"eta_s\":20,\"eta_end_s\":30,\"geom\":[[17.40008,78.45226],[17.40008,78.45236],[17.40008,78.45283],[17.40008,78.4533],[17.40008,78.45339]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":360,\"s1_m\":480,\"eta_s\":30,\"eta_end_s\":40,\"geom\":[[17.40008,78.45339],[17.40008,78.45377],[17.40008,78.45424],[17.40008,78.45452]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":480,\"s1_m\":600,\"eta_s\":40,\"eta_end_s\":50,\"geom\":[[17.40008,78.45452],[17.40008,78.45471],[17.40008,78.45518],[17.40008,78.45565]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":600,\"s1_m\":720,\"eta_s\":50,\"eta_end_s\":60,\"geom\":[[17.40008,78.45565],[17.40008,78.45613],[17.40008,78.4566],[17.40008,78.45679]]}],\"pos\":{\"lat\":17.400080938891136,\"lon\":78.45,\"speed_mps\":12,\"heading_deg\":90},\"sig\":\"hu2N49crMRG0ytgdTVHCvarcRpj2uJjWYaZm39dc2JOHZrFDt3DIOgNrAXBBhYICe0APPv6i21oAMRa2tDJPDg\"}"
+    },
+    {
+      "t_ms": 1800000002000,
+      "ambulance_x": 24,
+      "raw": "{\"v\":1,\"kid\":\"fixture-key-1\",\"vehicle\":\"AMB-017\",\"seq\":1800000002000,\"t\":1800000002,\"t_ms\":1800000002000,\"ttl_s\":10,\"state\":\"EMERGENCY_RUN\",\"siren\":true,\"map\":\"synthetic\",\"lookahead_m\":720,\"segments\":[{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":0,\"s1_m\":120,\"eta_s\":0,\"eta_end_s\":10,\"geom\":[[17.40008,78.45023],[17.40008,78.45047],[17.40008,78.45094],[17.40008,78.45136]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":120,\"s1_m\":240,\"eta_s\":10,\"eta_end_s\":20,\"geom\":[[17.40008,78.45136],[17.40008,78.45141],[17.40008,78.45188],[17.40008,78.45236],[17.40008,78.45249]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":240,\"s1_m\":360,\"eta_s\":20,\"eta_end_s\":30,\"geom\":[[17.40008,78.45249],[17.40008,78.45283],[17.40008,78.4533],[17.40008,78.45362]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":360,\"s1_m\":480,\"eta_s\":30,\"eta_end_s\":40,\"geom\":[[17.40008,78.45362],[17.40008,78.45377],[17.40008,78.45424],[17.40008,78.45471],[17.40008,78.45475]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":480,\"s1_m\":600,\"eta_s\":40,\"eta_end_s\":50,\"geom\":[[17.40008,78.45475],[17.40008,78.45518],[17.40008,78.45565],[17.40008,78.45588]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":600,\"s1_m\":720,\"eta_s\":50,\"eta_end_s\":60,\"geom\":[[17.40008,78.45588],[17.40008,78.45613],[17.40008,78.4566],[17.40008,78.45701]]}],\"pos\":{\"lat\":17.400080938891136,\"lon\":78.45022618729956,\"speed_mps\":12,\"heading_deg\":90},\"sig\":\"HeZXWqfYBrsL4LymAuLSxK6huNNbeL7ZsjQfsPTNktaPWC9ymYpB_aAwZ8y_dHCgXcaqHp0aF5350FsppAUVCQ\"}"
+    },
+    {
+      "t_ms": 1800000004000,
+      "ambulance_x": 48,
+      "raw": "{\"v\":1,\"kid\":\"fixture-key-1\",\"vehicle\":\"AMB-017\",\"seq\":1800000004000,\"t\":1800000004,\"t_ms\":1800000004000,\"ttl_s\":10,\"state\":\"EMERGENCY_RUN\",\"siren\":true,\"map\":\"synthetic\",\"lookahead_m\":720,\"segments\":[{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":0,\"s1_m\":120,\"eta_s\":0,\"eta_end_s\":10,\"geom\":[[17.40008,78.45045],[17.40008,78.45047],[17.40008,78.45094],[17.40008,78.45141],[17.40008,78.45158]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":120,\"s1_m\":240,\"eta_s\":10,\"eta_end_s\":20,\"geom\":[[17.40008,78.45158],[17.40008,78.45188],[17.40008,78.45236],[17.40008,78.45271]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":240,\"s1_m\":360,\"eta_s\":20,\"eta_end_s\":30,\"geom\":[[17.40008,78.45271],[17.40008,78.45283],[17.40008,78.4533],[17.40008,78.45377],[17.40008,78.45385]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":360,\"s1_m\":480,\"eta_s\":30,\"eta_end_s\":40,\"geom\":[[17.40008,78.45385],[17.40008,78.45424],[17.40008,78.45471],[17.40008,78.45498]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":480,\"s1_m\":600,\"eta_s\":40,\"eta_end_s\":50,\"geom\":[[17.40008,78.45498],[17.40008,78.45518],[17.40008,78.45565],[17.40008,78.45611]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":600,\"s1_m\":720,\"eta_s\":50,\"eta_end_s\":60,\"geom\":[[17.40008,78.45611],[17.40008,78.45613],[17.40008,78.4566],[17.40008,78.45707],[17.40008,78.45724]]}],\"pos\":{\"lat\":17.400080938891136,\"lon\":78.45045237459911,\"speed_mps\":12,\"heading_deg\":90},\"sig\":\"ZAxeJS3uoHTWW3FdmO8pkVkUgQiNSQx68OgFE-Bex1mRnJVQ992zINmGGTGdtTgzmWQIJB9TKRpefTdjFTfCBw\"}"
+    },
+    {
+      "t_ms": 1800000006000,
+      "ambulance_x": 700,
+      "raw": "{\"v\":1,\"kid\":\"fixture-key-1\",\"vehicle\":\"AMB-017\",\"seq\":1800000006000,\"t\":1800000006,\"t_ms\":1800000006000,\"ttl_s\":10,\"state\":\"EMERGENCY_RUN\",\"siren\":true,\"map\":\"synthetic\",\"lookahead_m\":720,\"segments\":[{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":0,\"s1_m\":120,\"eta_s\":0,\"eta_end_s\":10,\"geom\":[[17.40008,78.4566],[17.40008,78.45707],[17.40008,78.45754],[17.40008,78.45773]]},{\"way_id\":9000001,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":120,\"s1_m\":150,\"eta_s\":10,\"eta_end_s\":12.5,\"geom\":[[17.40008,78.45773],[17.40008,78.45801]]},{\"way_id\":9000002,\"layer\":1,\"layer_src\":\"tag\",\"bridge\":true,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":150,\"s1_m\":270,\"eta_s\":12.5,\"eta_end_s\":22.5,\"geom\":[[17.40008,78.45801],[17.40008,78.45848],[17.40008,78.45895],[17.40008,78.45914]]},{\"way_id\":9000002,\"layer\":1,\"layer_src\":\"tag\",\"bridge\":true,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":270,\"s1_m\":390,\"eta_s\":22.5,\"eta_end_s\":32.5,\"geom\":[[17.40008,78.45914],[17.40008,78.45942],[17.40008,78.4599],[17.40008,78.46027]]},{\"way_id\":9000002,\"layer\":1,\"layer_src\":\"tag\",\"bridge\":true,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":390,\"s1_m\":450,\"eta_s\":32.5,\"eta_end_s\":37.5,\"geom\":[[17.40008,78.46027],[17.40008,78.46037],[17.40008,78.46084]]},{\"way_id\":9000004,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":450,\"s1_m\":570,\"eta_s\":37.5,\"eta_end_s\":47.5,\"geom\":[[17.40008,78.46084],[17.40008,78.46131],[17.40008,78.46178],[17.40008,78.46197]]},{\"way_id\":9000004,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":570,\"s1_m\":690,\"eta_s\":47.5,\"eta_end_s\":57.5,\"geom\":[[17.40008,78.46197],[17.40008,78.46225],[17.40008,78.46272],[17.40008,78.4631]]},{\"way_id\":9000004,\"layer\":0,\"layer_src\":\"default\",\"bridge\":false,\"tunnel\":false,\"oneway\":true,\"dir\":90,\"s0_m\":690,\"s1_m\":720,\"eta_s\":57.5,\"eta_end_s\":60,\"geom\":[[17.40008,78.4631],[17.40008,78.46319],[17.40008,78.46338]]}],\"pos\":{\"lat\":17.400080938891136,\"lon\":78.45659712957033,\"speed_mps\":12,\"heading_deg\":90},\"sig\":\"SnZ1_e3p_UP7_o93XrmQoBi2TT5Yf2huAP4y2JMoXXv0scQN3zP2_MaLESCOxdLy4vFcvAZspBaF2ai6uD4_Dg\"}"
+    }
+  ],
+  "ended": {
+    "t_ms": 1800000008000,
+    "raw": "{\"v\":1,\"kid\":\"fixture-key-1\",\"vehicle\":\"AMB-017\",\"seq\":1800000008000,\"t\":1800000008,\"t_ms\":1800000008000,\"ttl_s\":10,\"state\":\"ENDED\",\"siren\":false,\"map\":\"synthetic\",\"lookahead_m\":0,\"segments\":[],\"pos\":{\"lat\":17.400080938891136,\"lon\":78.45067856189867,\"speed_mps\":0,\"heading_deg\":90},\"sig\":\"71xjaFE22zhxVMZbwhG5WeJK_6VE4YqmvVk0oKT0FVmA2lekf5Bw4DiCv9pzhtOQmYbjKDjX2NC0T19TYdpqBg\"}"
+  },
+  "phone_positions": {
+    "eb_x200": {
+      "x": 200,
+      "lat": 17.400080938891136,
+      "lon": 78.45188489416296,
+      "heading_deg": 90
+    },
+    "eb_x400": {
+      "x": 400,
+      "lat": 17.400080938891136,
+      "lon": 78.4537697883259,
+      "heading_deg": 90
+    },
+    "eb_x600": {
+      "x": 600,
+      "lat": 17.400080938891136,
+      "lon": 78.45565468248886,
+      "heading_deg": 90
+    },
+    "eb_x1100": {
+      "x": 1100,
+      "lat": 17.400080938891136,
+      "lon": 78.46036691789622,
+      "heading_deg": 90
+    }
+  },
+  "ways": {
+    "EB_WEST": 9000001,
+    "EB_FLY": 9000002,
+    "EB_UNDER": 9000003,
+    "EB_EAST": 9000004,
+    "WB_EAST": 9000005,
+    "WB_FLY": 9000006,
+    "WB_UNDER": 9000007,
+    "WB_WEST": 9000008,
+    "CROSS": 9000009,
+    "SERVICE": 9000012
+  }
+}
