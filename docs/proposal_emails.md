@@ -1,6 +1,6 @@
 # Proposal emails (drafts, not sent)
 
-Drafts for the founder to review and send. **Nothing here has been sent.** Each mail describes the project honestly as a **working prototype, not a finished or road-tested product.** Calling it finished would be untrue and would hurt trust once the company asks for pilot data.
+Drafts for the founder to review and send. **Sent so far:** RED.Health (info@red.health), 16 Dec 2026, Email 1 with the basic idea expanded and the one-pager attached. Everything else is unsent. Each mail describes the project honestly as a **working prototype, not a finished or road-tested product.** Calling it finished would be untrue and would hurt trust once the company asks for pilot data.
 
 Attach: `pitch/operator_onepager.pdf` (operators) or `docs/proposal.md` exported as PDF (map companies).
 
