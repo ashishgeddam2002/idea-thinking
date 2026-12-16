@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crew page</title><link rel="stylesheet" href="/static/app.css"></head>
+<body><main>
+<h1>Crew page</h1>
+<div class="banner"><strong>Tracking works only while this page is open and the screen is on.</strong> If the screen locks or you switch to another app, the browser may stop sending your position and the dispatcher will not see you. Keep the phone charging and this page in front.</div>
+<div id="insecure" class="banner bad" hidden>Location is blocked by the browser on plain http (except localhost). Open this page over https.</div>
+
+<section id="setup" class="card">
+  <label for="op">Operator code</label><input id="op" type="password" autocomplete="off" autocapitalize="characters">
+  <label for="veh">Vehicle code</label><input id="veh" type="text" maxlength="20" autocapitalize="characters" placeholder="e.g. AMB-017">
+  <label for="dest">Destination</label><select id="dest"></select>
+  <label><input id="sirenStart" type="checkbox"> Siren / flashers on</label>
+  <button id="start" class="big" type="button">Start run</button>
+  <p class="muted">Only the vehicle code and the phone's position are sent. Do not type patient or caller details anywhere.</p>
+  <p id="setupMsg" class="banner bad" hidden></p>
+</section>
+
+<section id="active" class="card" hidden>
+  <div><strong id="aVeh"></strong> &rarr; <span id="aDest"></span></div>
+  <div id="state" class="eta">Starting…</div>
+  <div id="pauseMsg" class="banner bad" hidden></div>
+  <div id="wlMsg" class="banner" hidden></div>
+  <div class="row">
+    <div>Positions sent: <strong id="nSent">0</strong></div>
+    <div>Queued: <strong id="nQueue">0</strong></div>
+    <div>Dropped (older than 10 s): <strong id="nDrop">0</strong></div>
+  </div>
+  <p class="muted" id="gps">Waiting for first GPS fix…</p>
+  <button id="siren" class="secondary big" type="button">Siren: off</button>
+  <button id="copy" class="secondary" type="button">Copy ETA link for hospital / family</button>
+  <button id="end" class="danger big" type="button">End run</button>
+  <p id="endMsg" class="muted"></p>
+</section>
+<script src="/static/crew.js"></script>
+</main></body></html>
