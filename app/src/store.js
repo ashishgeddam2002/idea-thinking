@@ -43,7 +43,7 @@ class MemoryStore {
 // Same data, saved to one JSON file (atomic write via rename, debounced).
 // Fine for a pilot on one machine; not for several server processes.
 class JsonFileStore extends MemoryStore {
-  constructor(file, { debounceMs = 1000 } = {}) {
+  constructor(file, { debounceMs = 3000 } = {}) {
     super();
     this.file = file;
     this.debounceMs = debounceMs;

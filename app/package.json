@@ -4,12 +4,12 @@
   "description": "Stage A: ambulance crew page, dispatcher board, shareable ETA link and response-time report. No dependencies.",
   "private": true,
   "license": "UNLICENSED",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/unit/",
+    "test": "node --test \"test/unit/*.test.js\"",
     "test:e2e": "node test/e2e.js",
-    "test:all": "node --test test/unit/ && node test/e2e.js",
+    "test:all": "node --test \"test/unit/*.test.js\" && node test/e2e.js",
     "demo": "node scripts/replay.js --all"
   }
 }
