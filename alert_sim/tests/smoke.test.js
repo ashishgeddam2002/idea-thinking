@@ -5,6 +5,8 @@
 const { chromium } = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const C = require('../alert_core.js');
 
@@ -47,7 +49,7 @@ async function waitOpen(page) { await page.waitForFunction(() => document.queryS
   const browser = await chromium.launch();
   console.log('Study harness smoke test (file:// URL, headless Chromium, phone-size viewport)');
 
-  await test('full flow: consent, language, code, practice, 2 trials, workload, downloads', async () => {
+  await test('full flow: consent, language, code, practice, 2 trials, workload, downloads, analyze.py reads the CSV', async () => {
     const { ctx, page, bad, errors } = await openPage(browser, '?n=2&fp=100,200&timeout=4000');
     const code = await toPractice(page, 'en');
     assert.equal((await page.textContent('#nTrials')).trim(), '2');
@@ -88,6 +90,13 @@ async function waitOpen(page) { await page.waitForFunction(() => document.queryS
       assert.ok(Number(r.rt_ms) > 0 && Number(r.rt_ms) < 4000, 'rt_ms ' + r.rt_ms);
       assert.equal(r.trial_index, String(i + 1)); assert.equal(r.data_label, 'collected_by_harness');
     }
+    // the downloaded CSV must be readable by analysis/analyze.py
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'study-'));
+    fs.writeFileSync(path.join(tmp, 'p1.csv'), csv);
+    const an = spawnSync('python3', ['-I', path.join(__dirname, '..', 'analysis', 'analyze.py'), tmp, '--boot', '200'], { encoding: 'utf8' });
+    assert.equal(an.status, 0, 'analyze.py failed: ' + an.stderr);
+    assert.ok(fs.existsSync(path.join(tmp, 'analysis_out', 'chart.svg')));
+    assert.ok(!/SYNTHETIC/.test(fs.readFileSync(path.join(tmp, 'analysis_out', 'summary.md'), 'utf8')), 'real harness data must not be stamped synthetic');
     const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('#btnJson')]);
     const js = JSON.parse(fs.readFileSync(await dl2.path(), 'utf8'));
     assert.equal(js.meta.participant_code, code); assert.equal(js.trials.length, 3); assert.equal(js.workload_1to7.tlx_mental_1to7, 3);
