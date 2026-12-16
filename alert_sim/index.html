@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Ambulance give-way alert demo</title>
+<meta name="description" content="A simulation of a driver's ambulance give-way alert: voice plus screen, English, Hindi and Telugu. Nothing here is measured.">
+<link rel="stylesheet" href="alert.css">
+<style>
+.demo{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ctl label,.lbl{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);display:block;margin-bottom:3px;font-weight:600}
+.ctl select,.btns select{width:100%;font:inherit;padding:8px;min-height:44px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.btns label.chk{font-size:.95rem;display:flex;gap:6px;align-items:center;min-height:44px}
+.btns input[type=checkbox]{width:20px;height:20px}
+.btns .spd{display:flex;gap:6px;align-items:center;font-size:.95rem}
+.btns .spd select{width:auto}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.step{border:2px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px;min-width:0}
+.step.on{border-color:var(--accent);background:var(--accent-bg)}
+.step b{display:block;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.step span{display:block;font-family:var(--font-mono);font-size:.82rem;margin-top:4px;overflow-wrap:anywhere}
+.step .state{font-weight:700;font-size:.78rem;margin-left:6px}
+.log{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;height:210px;overflow:auto;font-family:var(--font-mono);font-size:.8rem}
+.log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+.langnote{font-size:.85rem;margin:6px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:480px){.ctl{grid-template-columns:1fr}}
+@media (max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<div class="topbar">
+ <div>
+  <h1>Ambulance give-way alert demo</h1>
+  <p class="sub"><strong>A simulation.</strong> The ambulance, the road and every number on this page are made up to show how the software would behave. Nothing is measured, nothing has been tested on a road, and no ethics approval or partner is claimed. <a href="study.html">Open the usability-study task</a>.</p>
+ </div>
+ <div class="themebox" id="themebox" role="group" aria-label="Colour theme">Theme
+  <button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button>
+ </div>
+</div>
+<noscript><div class="draft">This demo needs JavaScript.</div></noscript>
+
+<div class="tabs" role="tablist" aria-label="Sections">
+ <button type="button" role="tab" id="t1" aria-selected="true" aria-controls="p1" tabindex="0">Demo</button>
+ <button type="button" role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">How it works</button>
+ <button type="button" role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1">Status and limits</button>
+ <button type="button" role="tab" id="t4" aria-selected="false" aria-controls="p4" tabindex="-1">Getting onto a map app</button>
+</div>
+
+<main id="main">
+<section id="p1" role="tabpanel" aria-labelledby="t1">
+ <div class="demo">
+  <div>
+   <div class="ctl">
+    <div><label for="scn">Situation</label><select id="scn"></select></div>
+    <div><label for="lang">Language</label><select id="lang"></select></div>
+   </div>
+   <div class="btns">
+    <button type="button" class="btn" id="go">Start</button><button type="button" class="btn secondary" id="rs">Reset</button>
+    <label class="chk"><input type="checkbox" id="vo" checked> Voice</label>
+    <label class="spd" for="spd">Speed <select id="spd"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option></select></label>
+   </div>
+   <div class="phone" id="phone"><div class="screen" id="scr"></div></div>
+   <p class="langnote" id="langnote" hidden><span class="tag">Draft</span> Hindi and Telugu wording is a machine-assisted draft that has <strong>not</strong> been reviewed by native speakers.</p>
+   <p class="langnote" id="vnote" hidden></p>
+   <p class="note">The blue band marks the side to go to; the amber stop sign means stay put. The banner always has words and a shape, never colour alone. There is never a full-red screen and never "move right": the Driving Regulations 2017, reg. 27(5), say to drive to the left (<a href="https://indiankanoon.org/doc/21177923/" target="_blank" rel="noopener noreferrer">text mirror</a>).</p>
+  </div>
+  <div class="side">
+   <h2>What the software is doing</h2>
+   <div class="steps">
+    <div class="step" id="s1"><b>1. Ambulance crew phone</b><span id="v1">waiting</span></div>
+    <div class="step" id="s2"><b>2. Server</b><span id="v2">waiting</span></div>
+    <div class="step" id="s3"><b>3. Driver phone checks</b><span id="v3">waiting</span></div>
+    <div class="step" id="s4"><b>4. Alert shown</b><span id="v4">none</span></div>
+   </div>
+   <h2>Event log</h2>
+   <div class="log" id="log" role="log" aria-live="off" tabindex="0" aria-label="Event log"></div>
+   <p class="note">Step 3 happens on the driver's phone in the design. The server never receives the driver's location; it only publishes the ambulance's corridor (<code>docs/privacy_design.md</code>). In this page everything runs in your browser and nothing is sent anywhere.</p>
+  </div>
+ </div>
+</section>
+
+<section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+ <div class="card"><h2>The flow, in plain words</h2><ol>
+  <li><b>Crew starts a run.</b> The crew presses "start emergency run" on a phone in the ambulance, picks the hospital and turns the siren flag on. The phone sends its position every 2-3 seconds.</li>
+  <li><b>Server predicts the road ahead.</b> It snaps the position to the road, finds the route to the hospital (a routing engine on OpenStreetMap data), and cuts out the next 300-800 m as a "corridor". It signs the corridor so nobody can fake one.</li>
+  <li><b>Corridor is published by area.</b> Only a coarse area name (for example a map grid cell) is used. Phones in that area receive it.</li>
+  <li><b>Each driver's phone decides for itself.</b> It checks: am I on this road, am I ahead of the ambulance, am I going the same way, will it reach me in 30-60 seconds? If yes, it plays the alert. The driver's location never leaves the phone.</li>
+  <li><b>The right message.</b> Left lane free: "move left if safe". Left blocked, already leftmost, or gridlock: "stay where you are". Ambulance gone: "passed".</li>
+  <li><b>Fail silent.</b> No network or an old corridor means no alert. A late alert is worse than none.</li>
+ </ol><p class="note">This is a design, not a built product. Sources in the repository: <code>docs/alert_message_spec.md</code>, <code>docs/privacy_design.md</code>, <code>docs/mvp_architecture.md</code>.</p></div>
+ <div class="tw"><table><caption class="sr">Decision table used by this demo</caption><tr><th scope="col">Situation</th><th scope="col">Voice (English)</th><th scope="col">Screen</th></tr>
+ <tr><td>Left lane free, ambulance 30-60 s away</td><td>Ambulance behind you, 200 metres. Move left if safe.</td><td>Blue band on the left, left arrow, "AMBULANCE. MOVE LEFT"</td></tr>
+ <tr><td>Ambulance under 100 m behind, driver moving</td><td>Ambulance close behind. Move left and stop.</td><td>Blue band, "MOVE LEFT. STOP"</td></tr>
+ <tr><td>Left impossible (leftmost lane, kerb, gridlock)</td><td>Ambulance behind you. Stay where you are.</td><td>Amber screen, stop sign, "AMBULANCE. STAY PUT"</td></tr>
+ <tr><td>Ambulance has passed</td><td>Ambulance has passed.</td><td>Green tick, "PASSED"</td></tr>
+ <tr><td>Siren off or no emergency run</td><td>No alert</td><td>Nothing</td></tr></table></div>
+ <div class="card"><h2>The law behind "left"</h2>
+  <p>Motor Vehicles Act s.194E punishes failing "to draw to the side of the road" on the approach of an ambulance (<a href="https://indiankanoon.org/doc/132499746/" target="_blank" rel="noopener noreferrer">text mirror</a>). The Driving Regulations 2017, reg. 27(5), say to yield "by driving to the left as close as practicable to the kerb", and to stop if required (<a href="https://indiankanoon.org/doc/21177923/" target="_blank" rel="noopener noreferrer">text mirror</a>). The official gazette text was not checked. A police officer's direction overrides the app. <strong>This is not legal advice.</strong></p></div>
+</section>
+
+<section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+ <div class="card"><h2>What this is, and is not</h2><ul>
+  <li><b>A simulation.</b> Top-down animation with made-up distances and speeds. The 45 s alert time and the simulated driver response are demo choices, not measurements.</li>
+  <li><b>Not tested with people yet.</b> The usability study (<a href="study.html">study.html</a>) is a tool for running that test. It has not been run. No ethics approval is claimed; the consent text in it is a placeholder.</li>
+  <li><b>Draft translations.</b> Hindi and Telugu are machine-assisted drafts. Native-speaker review is still to do. Urdu is not included.</li>
+  <li><b>Not a product.</b> There is no ambulance integration, no server and no phone app behind this page. A web page cannot alert reliably when the screen is off or the browser is in the background; that needs a native Android app.</li>
+  <li><b>Platform limits (opinion, not verified here).</b> Android restricts apps from opening over other apps; iPhone does not allow a third-party app to take over the screen. The pilot design is Android only.</li>
+  <li><b>Not legal advice.</b> A legal check on phone use while driving or riding (the 2020 change to reg. 37) is still open.</li>
+  <li><b>No novelty or patent claim.</b> Similar warning ideas exist; see the related-work list in <code>docs/paper_plan.md</code>.</li></ul></div>
+</section>
+
+<section id="p4" role="tabpanel" aria-labelledby="t4" hidden>
+ <div class="card"><h2>Can it show on Google Maps?</h2>
+ <p><b>Not directly, as far as the research so far shows.</b> No public tool was found that lets an outside developer add a feature to the Google Maps phone app (not verified in full). Rows below are options, not agreements: nobody has been contacted.</p></div>
+ <div class="tw"><table><caption class="sr">Routes to show the alert on a map app</caption>
+ <tr><th scope="col">Route</th><th scope="col">What happens</th><th scope="col">Verdict</th></tr>
+ <tr><td>Own map page</td><td>Draw the map (OpenStreetMap) with the alert on it. The driver opens a link.</td><td>This demo.</td></tr>
+ <tr><td>Google Maps Platform</td><td>Puts a Google map inside your own page or app. It does not change the Google Maps app. Needs a Google Cloud account and billing; check terms and pricing.</td><td>Optional.</td></tr>
+ <tr><td>Waze</td><td>Waze already warns about emergency vehicles on the route, using reports from partners and map editors (<a href="https://support.google.com/waze/answer/14716475" target="_blank" rel="noopener noreferrer">Waze Help</a>). It publishes a partner-feed route for data providers (<a href="https://support.google.com/waze/partners/answer/10618039" target="_blank" rel="noopener noreferrer">partner feed</a>); no emergency-vehicle feed or application rules were found.</td><td>A possible conversation after a working demo; a student may not qualify.</td></tr>
+ <tr><td>Mappls (MapmyIndia) or Ola Maps</td><td>Indian map companies. A partnership could put the alert into their own apps.</td><td>Most realistic partner path, if they are interested.</td></tr>
+ <tr><td>Native Android overlay app</td><td>Own small app that draws over any map app. Needs a one-time install, a special permission, and care about phone-use rules.</td><td>The only way to show "on top of Google Maps" without a partner.</td></tr>
+ </table></div>
+</section>
+</main>
+</div>
+
+<script src="alert_core.js"></script>
+<script src="alert_scene.js"></script>
+<script src="alert_view.js"></script>
+<script src="alert_audio.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+'use strict';
+var C = AlertCore;
+function $(i) { return document.getElementById(i); }
+
+/* ---- accessible tabs: arrows, Home, End ---- */
+var tabs = ['t1', 't2', 't3', 't4'];
+function selectTab(i, focus) {
+  tabs.forEach(function (t, j) { var b = $(t); b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; $('p' + (j + 1)).hidden = j !== i; });
+  if (focus) $(tabs[i]).focus();
+  if (i === 0) view.resize();
+}
+tabs.forEach(function (id, i) {
+  $(id).addEventListener('click', function () { selectTab(i); });
+  $(id).addEventListener('keydown', function (e) {
+    var n = tabs.length, j = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % n; else if (e.key === 'ArrowLeft') j = (i + n - 1) % n; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = n - 1;
+    if (j !== null) { e.preventDefault(); selectTab(j, true); }
+  });
+});
+
+C.SCENARIOS.forEach(function (s) { var o = document.createElement('option'); o.value = s.id; o.textContent = s.label; $('scn').appendChild(o); });
+C.LANGS.forEach(function (l) { var o = document.createElement('option'); o.value = l.id; o.textContent = l.label + (l.draft ? ' (draft)' : ''); $('lang').appendChild(o); });
+
+var view = AlertView.create($('scr'), { mode: 'map', caption: true });
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var ALERT_TTA = 45; // demo choice inside the spec's 30-60 s window
+var st, raf = 0, last = 0, running = false, seq = 0, nextSend = 0;
+var IDLE_CAP = 'Press Start. The voice line appears here, and plays if your device has a voice for the chosen language.';
+
+function lang() { return $('lang').value; }
+function laneX(i) { return AlertScene.laneX(view.size().W, i); }
+function log(m) { var L = $('log'); if (m === null) { L.innerHTML = ''; return; } var d = document.createElement('div'); d.textContent = (st.t.toFixed(0) + 's').padStart(4, ' ') + '  ' + m; L.appendChild(d); L.scrollTop = L.scrollHeight; }
+
+function reset() {
+  var sc = $('scn').value, inp = C.scenario(sc).input, lane = sc === 'leftmost' ? 0 : 1;
+  st = { sc: sc, t: 0, gap: inp.gapM > 300 ? 640 : inp.gapM, vd: inp.speedKmh < 5 ? 0 : 8, va: sc === 'gridlock' ? 8 : 22, vdT: inp.speedKmh < 5 ? 0 : 8,
+         lane: lane, laneT: lane, ax: sc === 'gridlock' ? (laneX(0) + laneX(1)) / 2 : laneX(1), dx: laneX(lane), road: 0, slowFor: inp.slowForSec,
+         phase: null, react: -1, passedAt: -1, done: false, alerted: false };
+  view.clear(); log(null);
+  ['v1', 'v2', 'v3'].forEach(function (i) { $(i).textContent = 'waiting'; }); $('v4').textContent = 'none';
+  ['s1', 's2', 's3', 's4'].forEach(function (i) { $(i).classList.remove('on'); });
+  view.caption(IDLE_CAP); seq = 0; nextSend = 0;
+  render();
+}
+function render() {
+  var s = st; view.draw({ scenario: s.sc, gap: s.gap, dx: s.dx, ax: s.ax, road: s.road, lightsOn: s.sc !== 'no_alert', flash: !reduce && Math.floor(s.t * 4) % 2 === 0, driverY: 0.72 });
+}
+function say(k, d) {
+  var L = C.STRINGS[lang()], txt = L['c' + k].replace('{d}', String(d));
+  view.caption('Voice: ' + txt);
+  if ($('vo').checked) AlertAudio.speak(txt, C.LANGS.filter(function (l) { return l.id === lang(); })[0].bcp);
+  try { if (navigator.vibrate) navigator.vibrate(k === '6' ? [120] : [100, 100, 100, 100, 100, 100, 500]); } catch (e) {}
+}
+function alertK(k) {
+  var d = Math.max(50, Math.round(st.gap / 50) * 50);
+  view.show(k, lang(), d); say(k, d); $('s4').classList.add('on');
+  $('v4').textContent = { '3': 'move left (if safe)', '5': 'move left and stop', '4': 'stay where you are', '6': 'passed' }[k]; st.phase = k;
+}
+function tick(now) {
+  if (!running) return;
+  var dt = Math.min(0.05, (now - last) / 1000) * Number($('spd').value); last = now; st.t += dt;
+  var closing = st.va - st.vd; st.gap -= closing * dt; // gap = metres the ambulance is behind the driver; it shrinks while the ambulance is faster
+  st.vd += (st.vdT - st.vd) * Math.min(1, dt * 1.5);
+  var tx = laneX(st.laneT); st.dx += (tx - st.dx) * Math.min(1, dt * 2.2);
+  st.road += st.vd * AlertScene.S * dt;
+  st.slowFor = st.vd * 3.6 < 5 ? st.slowFor + dt : 0;
+  var sirenOn = st.sc !== 'no_alert';
+  if (st.t >= nextSend) {
+    seq++; nextSend = st.t + 2.5; $('s1').classList.add('on');
+    $('v1').textContent = 'position #' + seq + ', gap ' + Math.round(st.gap) + ' m, siren ' + (sirenOn ? 'ON' : 'OFF');
+    $('v2').textContent = sirenOn ? 'corridor signed: next 600 m, seq ' + seq : 'no emergency run: no corridor'; $('s2').classList.toggle('on', sirenOn);
+  }
+  var tta = closing > 0.1 && st.gap > 0 ? st.gap / closing : 999;
+  // Live decision from the shared decision table (alert_core.js, spec section 2).
+  var inp = C.scenario(st.sc).input, dec = C.decide({ emergencyRun: true, sirenOn: sirenOn, aheadOfAmbulance: st.gap > 0, sameDirection: true, ttaSec: tta,
+    gapM: st.gap, speedKmh: st.vd * 3.6, slowForSec: st.slowFor, leftmostLane: inp.leftmostLane, kerbOrParked: inp.kerbOrParked, busStop: false, medianOnLeft: false });
+  var inWin = sirenOn && st.gap > 0 && tta <= ALERT_TTA;
+  $('v3').textContent = st.gap <= 0 ? 'ambulance is ahead of me' : !sirenOn ? 'no corridor received' :
+    'ahead of ambulance: yes, same way: yes, arrival in ' + (tta < 999 ? Math.round(tta) + ' s' : '-') + ' (' + (inWin ? 'inside window' : 'outside window') + '), table case ' + dec.caseNo;
+  $('s3').classList.toggle('on', inWin);
+  if (inWin && !st.alerted && (dec.caseNo === 3 || dec.caseNo === 4 || dec.caseNo === 5)) {
+    st.alerted = true; var k = String(dec.caseNo);
+    alertK(k);
+    log('Phone: inside corridor, arrival in ' + Math.round(tta) + ' s, table case ' + dec.caseNo + '. Alert: ' + (dec.answer === 'left' ? 'move left if safe.' : 'left not possible, stay where you are.'));
+    if (dec.answer === 'left') st.react = st.t + 1.6;
+  } else if (st.alerted && st.phase === '3' && dec.caseNo === 5) {
+    alertK('5'); log('Ambulance under 100 m behind. Alert: move left and stop.'); st.vdT = 0;
+  }
+  if (st.react > 0 && st.t >= st.react) { st.react = -1; st.laneT = 0; st.vdT = 3; log('Driver moves left and slows (simulated response, not a measurement).'); }
+  if (st.alerted && st.phase === '4' && st.gap < 100) st.vdT = 0;
+  if (st.gap <= -15 && st.passedAt < 0) {
+    st.passedAt = st.t;
+    if (!sirenOn) log('Ambulance passed. No alert was shown because the crew had not marked an emergency run.');
+    else { alertK('6'); log('Ambulance has passed. Alert ends.'); }
+    st.vdT = 8;
+  }
+  if (st.passedAt > 0 && st.t > st.passedAt + 5 && !st.done) {
+    st.done = true; view.clear(); $('s4').classList.remove('on'); $('v4').textContent = 'ended'; log('Run finished.'); render(); running = false; $('go').textContent = 'Start'; return;
+  }
+  render(); raf = requestAnimationFrame(tick);
+}
+function stop() { running = false; cancelAnimationFrame(raf); AlertAudio.stopSpeech(); $('go').textContent = 'Start'; }
+$('go').addEventListener('click', function () {
+  if (st.done) reset();
+  if (running) { running = false; cancelAnimationFrame(raf); $('go').textContent = 'Resume'; return; }
+  if (st.t === 0) { log('Crew taps "Start emergency run". Siren flag ' + (st.sc === 'no_alert' ? 'OFF.' : 'ON.')); nextSend = 0; }
+  running = true; last = performance.now(); $('go').textContent = 'Pause'; raf = requestAnimationFrame(tick);
+});
+$('rs').addEventListener('click', function () { stop(); reset(); });
+$('scn').addEventListener('change', function () { stop(); reset(); });
+function langNote() {
+  var l = C.LANGS.filter(function (x) { return x.id === lang(); })[0];
+  $('langnote').hidden = !l.draft; $('vnote').hidden = true;
+  AlertAudio.hasVoice(l.bcp).then(function (ok) {
+    if (!ok && $('vo').checked) { $('vnote').hidden = false; $('vnote').textContent = 'No ' + l.label.split(' ')[0] + ' voice was found on this device, so the line is shown as text only (use a phone or browser with that voice installed).'; }
+  });
+}
+$('lang').addEventListener('change', function () {
+  langNote();
+  if (st && st.phase && !st.done) { var d = Math.max(50, Math.round(st.gap / 50) * 50); view.show(st.phase, lang(), d); view.caption('Voice: ' + C.STRINGS[lang()]['c' + st.phase].replace('{d}', String(d))); }
+});
+$('vo').addEventListener('change', function () { if (!$('vo').checked) AlertAudio.stopSpeech(); langNote(); });
+var q = new URLSearchParams(location.search);
+if (C.scenario(q.get('scenario'))) $('scn').value = q.get('scenario');
+if (['en', 'hi', 'te'].indexOf(q.get('lang')) >= 0) $('lang').value = q.get('lang');
+langNote(); reset();
+window.__demo = { get state() { return st; }, selectTab: selectTab };
+})();
+</script>
+</body>
+</html>
