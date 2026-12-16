@@ -25,7 +25,7 @@
     ctx.fillStyle = '#0c1114'; ctx.fillRect(s.dx - lw * 0.2, DY - 14, lw * 0.4, 10);
     var txt = '';
     if (gap > 0 && gap < 9999) {
-      txt = 'Ambulance ' + Math.round(gap) + ' m behind' + (on ? '' : ' (siren off)');
+      txt = 'Ambulance ' + Math.round(gap) + ' m behind' + (on || s.hideSirenState ? '' : ' (siren off)');
       if (ay >= H - 10) { ctx.fillStyle = '#ffb199'; ctx.beginPath(); ctx.moveTo(W / 2 - 10, H - 52); ctx.lineTo(W / 2 + 10, H - 52); ctx.lineTo(W / 2, H - 38); ctx.fill(); }
     }
     return txt;

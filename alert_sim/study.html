@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Ambulance alert study task</title>
+<meta name="description" content="Browser task for a usability study of ambulance give-way alert messages. Data stays in your browser until you download it.">
+<link rel="stylesheet" href="alert.css">
+<style>
+.wrap{max-width:760px}
+.progress{font-size:.9rem;color:var(--muted);margin:0 0 10px}
+.consent-text{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--panel);min-height:7em;font-weight:600}
+.langsw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.langsw button{font:inherit;min-height:44px;padding:6px 14px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.langsw button[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;min-height:44px}
+.chk input{width:22px;height:22px;margin-top:2px;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.code{font-family:var(--font-mono);font-size:2rem;font-weight:700;letter-spacing:.12em;background:var(--code);border-radius:8px;padding:6px 16px;display:inline-block}
+.radios{display:grid;gap:6px;margin:8px 0}
+.radios label{display:flex;gap:10px;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:4px 12px;background:var(--panel)}
+.radios input{width:20px;height:20px}
+.arena{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+body.in-trial .topbar,body.in-trial .foot,body.in-trial noscript{display:none}
+body.in-trial{padding-block:10px}
+.phone.short .pane{font-size:1rem;gap:6px;padding:8px}
+.phone.short .pane svg{width:min(45%,64px)}
+.phone.short .banner{font-size:.95rem;padding:8px 6px}
+.phone.short .idle{font-size:.8rem}
+.phone.short .dist{font-size:.7rem;bottom:6px;max-width:92%;white-space:normal;text-align:center;padding:1px 8px}
+.roadbox{position:relative;border-radius:14px;overflow:hidden;background:#161d21;height:250px;border:2px solid #2a343a}
+.roadbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.roadcap{font-size:.85rem;color:var(--muted);margin:4px 2px 0}
+.phone.short{height:250px;width:100%;max-width:340px}
+@media (max-width:719px){.roadbox,.phone.short{height:190px}}
+@media (max-height:720px){.roadbox,.phone.short{height:165px}}
+.voicetext{margin:6px 0 0;padding:8px 12px;border:2px dashed var(--line);border-radius:8px;background:var(--panel)}
+.timer{height:8px;border-radius:4px;background:var(--code);overflow:hidden;margin:10px 0 4px}
+.timer i{display:block;height:100%;width:100%;background:var(--accent)}
+.timer.run i{width:0;transition:width linear}
+.answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.ans{font:inherit;font-weight:800;font-size:1.1rem;line-height:1.2;min-height:92px;padding:10px 6px;border-radius:12px;border:3px solid var(--btn-bg);background:var(--panel);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:manipulation;overflow-wrap:anywhere}
+.ans svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.ans small{font-weight:600;font-size:.75rem;color:var(--muted)}
+.ans[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.ans:not([aria-disabled="true"]):active{background:var(--accent-bg)}
+.ratings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0}
+.ratings .ans{min-height:72px;font-size:1.5rem}
+.endlabels{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted)}
+.fb{border-left:6px solid var(--accent);padding:8px 12px;background:var(--panel);border-radius:6px}
+.tlx{margin:14px 0}
+.tlx .scale{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.tlx .scale label{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:8px;padding:6px 0;background:var(--panel);min-height:48px;cursor:pointer}
+.tlx .scale input{width:18px;height:18px}
+.foot{margin-top:24px;font-size:.85rem;color:var(--muted)}
+.dl{display:flex;gap:10px;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<div class="topbar">
+ <div><h1>Ambulance alert study task</h1>
+ <p class="sub">About 8 minutes. <strong>Do not do this while driving, riding or walking beside a road.</strong> <a href="index.html">Back to the demo</a></p></div>
+ <div class="themebox" id="themebox" role="group" aria-label="Colour theme">Theme
+  <button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></div>
+</div>
+<noscript><div class="draft">This task needs JavaScript.</div></noscript>
+<div class="sr" id="status" role="status" aria-live="polite"></div>
+
+<main id="main">
+
+<!-- 1 CONSENT -->
+<section data-screen="consent" id="sc-consent">
+ <h2 tabindex="-1">Information and consent</h2>
+ <div class="draft"><strong>PLACEHOLDER: no ethics approval is claimed.</strong> The text below is a placeholder. Before any real participant uses this page, the researcher must replace it with the text approved by their ethics committee, in each language, and must not use this page until that approval exists.</div>
+ <div class="langsw" role="group" aria-label="Consent language" id="cLang"></div>
+ <div class="consent-text" id="cText" lang="en"></div>
+ <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:1rem">What this page does with data (technical facts about the software)</h3>
+  <ul style="margin:0;padding-left:1.2em">
+   <li>Everything you do is kept <strong>in this browser only</strong>. There is no server. The page makes <strong>no network calls</strong> and has <strong>no analytics</strong>.</li>
+   <li>Nothing leaves your device unless you tap <strong>Download my results</strong> at the end and send the file yourself.</li>
+   <li>A copy is kept in this tab's session storage so a reload does not lose it. It disappears when you close the tab or tap <strong>Delete my data</strong>.</li>
+   <li>You get a random code. Please do <strong>not</strong> type your name or any contact detail anywhere on this page.</li>
+   <li>Recorded: your answers, how fast you answered, ratings, a few coarse facts (language, vehicle type if you choose, screen size, mouse/touch/keyboard).</li></ul></div>
+ <label class="chk"><input type="checkbox" id="ck18"> <span>I am 18 years old or older.</span></label>
+ <label class="chk"><input type="checkbox" id="ckAgree"> <span>I have read the information above and agree to take part. [wording to be replaced by the ethics-approved text]</span></label>
+ <div class="row"><button type="button" class="btn" id="btnConsent" disabled>Continue</button><button type="button" class="btn secondary" id="btnDecline">I do not agree</button>
+  <button type="button" class="btn secondary" id="btnRecover" hidden>Recover unsaved data from this tab</button></div>
+</section>
+
+<!-- 2 LANGUAGE + SOUND CHECK -->
+<section data-screen="language" id="sc-language" hidden>
+ <h2 tabindex="-1">Choose a language and check the sound</h2>
+ <p>The spoken and written messages will be in this language.</p>
+ <div class="radios" id="langRadios" role="radiogroup" aria-label="Language"></div>
+ <div class="draft" id="langDraft" hidden><span class="tag">Draft</span> The Hindi and Telugu wording is a draft that has <strong>not</strong> been reviewed by native speakers. The words for "nothing" and the questions are extra drafts that are not in the design document.</div>
+ <h3>Sound check</h3>
+ <p>Turn the volume up. Tap the button: you should hear a quiet siren and a short sentence.</p>
+ <div class="row"><button type="button" class="btn secondary" id="btnSound">Play test sound</button></div>
+ <p id="voiceInfo" class="note" aria-live="polite"></p>
+ <fieldset style="border:0;padding:0;margin:8px 0" id="heardBox" hidden><legend>Could you hear the spoken sentence?</legend>
+  <div class="radios"><label><input type="radio" name="heard" value="yes"> Yes</label><label><input type="radio" name="heard" value="no"> No, or I am not sure</label></div></fieldset>
+ <p class="note" id="heardNo" hidden>If you cannot hear it, the messages will be shown as text instead, and your data will be marked as "caption" mode. Results from this mode are not comparable with spoken mode.</p>
+ <div class="row"><button type="button" class="btn" id="btnLang">Continue</button></div>
+</section>
+
+<!-- 3 CODE -->
+<section data-screen="code" id="sc-code" hidden>
+ <h2 tabindex="-1">Your participant code</h2>
+ <p>This random code replaces your name. Write it down only if you want to ask the researcher to remove your data later.</p>
+ <p><span class="code" id="codeShow" aria-label="Participant code"></span></p>
+ <p class="note">Do not enter your name, phone number or email anywhere on this page.</p>
+ <fieldset style="border:0;padding:0;margin:12px 0"><legend><strong>Optional:</strong> what do you mostly ride or drive?</legend>
+  <div class="radios">
+   <label><input type="radio" name="role" value="two_wheeler"> Two-wheeler (including delivery or ride-hail)</label>
+   <label><input type="radio" name="role" value="car_auto_cab"> Car, auto or cab</label>
+   <label><input type="radio" name="role" value="other"> Other</label>
+   <label><input type="radio" name="role" value="not_given" checked> I prefer not to say</label></div></fieldset>
+ <div class="row"><button type="button" class="btn" id="btnCode">Continue</button></div>
+</section>
+
+<!-- 4 INSTRUCTIONS -->
+<section data-screen="instr" id="sc-instr" hidden>
+ <h2 tabindex="-1">How the task works</h2>
+ <div class="card"><ol>
+  <li>You will see a road from above with your car (yellow) and a small phone on your dashboard.</li>
+  <li>An ambulance may be coming up behind you. <strong>Sometimes its siren is off and there is no alert.</strong></li>
+  <li>When the timer bar starts moving, listen and look. Then choose what you would do:
+   <strong>Left</strong> (move to the left), <strong>Stay</strong> (stay where you are), or <strong>Nothing</strong> (no alert, no action).</li>
+  <li>Be quick, but get it right. You have 10 seconds. You can use the buttons, or the keys <code>L</code> / <code>S</code> / <code>N</code> (or <code>1</code> / <code>2</code> / <code>3</code>).</li>
+  <li>After each trial, rate how clear it was what to do (1 to 5).</li>
+  <li>First there is one practice trial with feedback. Then <span id="nTrials">16</span> trials without feedback.</li></ol>
+  <p class="note">This is a simulation on a screen. It is not driving advice and not legal advice. Nobody is scored or ranked.</p></div>
+ <div class="row"><button type="button" class="btn" id="btnPractice">Start the practice trial</button></div>
+</section>
+
+<!-- 5 TRIAL -->
+<section data-screen="trial" id="sc-trial" hidden>
+ <h2 tabindex="-1" id="trialTitle">Trial</h2>
+ <p class="progress" id="trialProg"></p>
+ <div id="tReady">
+  <p id="readyText">Press Start when you are ready. Keep this page in front and your sound on.</p>
+  <div class="row"><button type="button" class="btn" id="btnStart">Start</button></div>
+ </div>
+ <div id="tRun" hidden>
+  <div class="arena">
+   <div><div class="roadbox" id="roadBox"><canvas id="roadCv" role="img" aria-label="Top-down view of your road. Your car is yellow."></canvas></div><p class="roadcap" id="roadCap"></p></div>
+   <div><div class="phone short" aria-label="Dashboard phone"><div class="screen" id="phoneScr"></div></div></div>
+  </div>
+  <p class="voicetext" id="voiceText" hidden></p>
+  <div class="timer" id="timer" aria-hidden="true"><i></i></div>
+  <div class="endlabels"><span id="timeLbl">Time left</span><span id="waitLbl">Get ready…</span></div>
+  <h3 id="qAction" style="margin:10px 0 0">What would you do?</h3>
+  <div class="answers" id="answers"></div>
+ </div>
+ <div id="tFeedback" hidden><div class="fb" id="fbText"></div><div class="row"><button type="button" class="btn secondary" id="btnRepeat">Repeat the practice</button><button type="button" class="btn" id="btnMain">Start the main trials</button></div></div>
+ <div id="tRate" hidden>
+  <h3 id="qClear" style="margin-top:0">How clear was it what to do?</h3>
+  <div class="ratings" id="ratings" role="group" aria-labelledby="qClear"></div>
+  <div class="endlabels"><span id="clearLo">1 = Not clear</span><span id="clearHi">5 = Very clear</span></div>
+ </div>
+</section>
+
+<!-- 6 WORKLOAD -->
+<section data-screen="tlx" id="sc-tlx" hidden>
+ <h2 tabindex="-1">Three last questions</h2>
+ <p class="note">Short form adapted from the NASA-TLX subscales (mental demand, effort, frustration). It is not the full validated instrument. 1 = very low, 7 = very high. Think about the whole task.</p>
+ <div class="tlx" id="tlxBox"></div>
+ <div class="row"><button type="button" class="btn" id="btnTlx" disabled>Finish</button></div>
+</section>
+
+<!-- 7 DONE -->
+<section data-screen="done" id="sc-done" hidden>
+ <h2 tabindex="-1" id="doneTitle">Thank you</h2>
+ <p id="doneText"></p>
+ <div class="card"><p><strong>Your results are only in this browser.</strong> Nothing has been sent anywhere. To give them to the researcher, tap a button to save a file, then send that file by the route the researcher gave you.</p>
+  <div class="dl"><button type="button" class="btn" id="btnCsv">Download my results (CSV)</button><button type="button" class="btn" id="btnJson">Download my results (JSON)</button></div>
+  <p class="note" id="dlNote"></p>
+  <div class="row"><button type="button" class="btn secondary" id="btnDelete">Delete my data from this browser</button><button type="button" class="btn secondary" id="btnNew" hidden>Start a new participant</button></div></div>
+</section>
+
+<section data-screen="declined" id="sc-declined" hidden>
+ <h2 tabindex="-1">No problem</h2><p>Nothing was recorded. You can close this page.</p>
+</section>
+</main>
+<p class="foot">Study harness prototype v0.1. Simulation only. The consent text is a placeholder and no ethics approval is claimed. Not legal advice.</p>
+</div>
+<script src="alert_core.js"></script>
+<script src="alert_scene.js"></script>
+<script src="alert_view.js"></script>
+<script src="alert_audio.js"></script>
+<script src="common.js"></script>
+<script src="study.js"></script>
+</body>
+</html>
