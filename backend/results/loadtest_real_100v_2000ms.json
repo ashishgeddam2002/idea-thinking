@@ -1,0 +1,114 @@
+{
+  "label": "100 vehicles @ 2000 ms, 20 phones",
+  "environment": "LOCAL TEST MACHINE (cloud container), loopback network; server, generator and mock phones share the CPU. NOT FIELD.",
+  "machine": {
+    "cpus": 4,
+    "model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "mem_gb": 15.7,
+    "node": "v22.23.5"
+  },
+  "map": "real OSM extract (Hyderabad bbox) + local OSRM v5.27.1",
+  "config": {
+    "vehicles": 100,
+    "phones": 20,
+    "duration_s": 30,
+    "period_ms": 2000
+  },
+  "achieved": {
+    "elapsed_s": 30,
+    "reports_ok": 1500,
+    "report_errors": 0,
+    "statuses": {
+      "202": 1500
+    },
+    "error_kinds": {},
+    "reports_per_s": 50,
+    "phone_msgs_total": 1800,
+    "phone_MB": 5.3
+  },
+  "server_side_ms": {
+    "total_position_in_to_corridor_out_all": {
+      "n": 1500,
+      "p50": 0.413,
+      "p95": 4.432,
+      "p99": 7.758,
+      "max": 42.787
+    },
+    "steady_state_refresh_cached_route": {
+      "n": 1400,
+      "p50": 0.403,
+      "p95": 0.899,
+      "p99": 1.66,
+      "max": 5.446
+    },
+    "first_report_with_osrm_route": {
+      "n": 100,
+      "p50": 5.666,
+      "p95": 11.261,
+      "p99": 21.468,
+      "max": 42.787
+    },
+    "verify": {
+      "n": 1500,
+      "p50": 0.185,
+      "p95": 0.274,
+      "p99": 0.438,
+      "max": 5.202
+    },
+    "route_osrm_call": {
+      "n": 100,
+      "p50": 3.559,
+      "p95": 8.36,
+      "p99": 19.247,
+      "max": 41.768
+    },
+    "corridor_build": {
+      "n": 1500,
+      "p50": 0.041,
+      "p95": 0.101,
+      "p99": 0.148,
+      "max": 5.055
+    },
+    "sign": {
+      "n": 1500,
+      "p50": 0.094,
+      "p95": 0.159,
+      "p99": 0.209,
+      "max": 0.465
+    },
+    "publish": {
+      "n": 1500,
+      "p50": 0.036,
+      "p95": 0.492,
+      "p99": 0.95,
+      "max": 7.914
+    }
+  },
+  "client_side_ms": {
+    "http_rtt": {
+      "n": 1500,
+      "p50": 1.184,
+      "p95": 5.593,
+      "p99": 9.087,
+      "max": 43.511
+    },
+    "post_to_phone_recv": {
+      "n": 90,
+      "p50": 1,
+      "p95": 6,
+      "p99": 14,
+      "max": 14
+    }
+  },
+  "server_counters": {
+    "reroutes": 100,
+    "edges_without_way": 0,
+    "edges_total": 49525,
+    "corridors_published": 1500
+  },
+  "server_process": {
+    "rss_mb": 527,
+    "cpu_seconds": 6.52,
+    "cpu_percent_of_one_core": 22
+  }
+}

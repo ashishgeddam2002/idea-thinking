@@ -83,5 +83,7 @@ export function createHttpServer({ engine, partners, serverKeys, adminToken = nu
       send(res, 500, { error: 'internal' });
     }
   });
+  server.keepAliveTimeout = 65_000; // crew devices reuse connections every 2-3 s; avoid the idle-close/reuse race of the 5 s default
+  server.headersTimeout = 66_000;
   return { server, outcomes };
 }

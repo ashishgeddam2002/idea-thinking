@@ -94,6 +94,7 @@ export class Engine {
     if (!dest) { this.metrics.inc('rejected.no_dest'); return { ok: false, reason: 'no_dest' }; }
     const destChanged = run.dest && haversine(run.dest, dest) > 5;
     let needRoute = !run.plan || destChanged;
+    let rerouted = false;
     let corr = null;
     if (!needRoute) {
       corr = this._corridor(run.plan, p.pos, run.hint);
@@ -105,6 +106,7 @@ export class Engine {
       try { route = await this.router.route(here, dest); } catch (e) { this.metrics.inc('route_failed'); return { ok: false, reason: 'route_failed', detail: String(e.message ?? e) }; }
       this.metrics.observe('route_ms', hr() - tr);
       this.metrics.inc('reroutes');
+      rerouted = true;
       run.plan = new RoutePlan(this.graph, route);
       run.dest = dest;
       run.hint = 0;
@@ -115,7 +117,7 @@ export class Engine {
     }
     run.hint = corr.edge;
     const segments = p.siren ? corr.segments : []; // siren off: publish nothing alertable
-    return this._publish(run, p, segments, corr.lookahead_m, t0);
+    return this._publish(run, p, segments, corr.lookahead_m, t0, rerouted);
   }
 
   _corridor(plan, pos, hint) {
@@ -130,7 +132,7 @@ export class Engine {
     return this._publish(run, p, [], 0, t0);
   }
 
-  async _publish(run, p, segments, lookahead, t0) {
+  async _publish(run, p, segments, lookahead, t0, rerouted = false) {
     const tNow = this.now();
     const seq = Math.max(this.lastSeqOut + 1, tNow); // strictly increasing, restart-proof (ms clock seeds it)
     this.lastSeqOut = seq;
@@ -159,6 +161,7 @@ export class Engine {
     const done = hr();
     this.metrics.observe('publish_ms', done - tp);
     this.metrics.observe('total_ms', done - t0); // position-in (verified) -> corridor handed to the broker
+    this.metrics.observe(rerouted ? 'total_with_route_ms' : 'total_refresh_ms', done - t0); // split: OSRM called vs cached route plan
     this.metrics.inc('corridors_published');
     this.latest.set(p.vehicle, { raw, cells, expiresMs: tNow + this.ttlS * 1000, state: p.state });
     return { ok: true, seq, cells, segments: segments.length, bytes: raw.length };

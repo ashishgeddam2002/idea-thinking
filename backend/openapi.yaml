@@ -1,0 +1,323 @@
+openapi: 3.0.3
+info:
+  title: Corridor partner API
+  version: 0.1.0
+  description: |
+    Server-to-server API for the ambulance-corridor backend (pilot draft, not a commitment to any SLA).
+
+    **What flows:** signed *corridors* (road segments ahead of an ambulance on an emergency run) go OUT; optional
+    aggregated outcome *counts* come IN. **No rider, driver, device or location data is accepted or returned.**
+    The partner's own app does the matching on the rider's device; this server never learns where any driver is.
+
+    **Signatures.** Every corridor is a JSON text whose last member is `"sig"`: an Ed25519 signature (base64url, 86 chars)
+    over the exact UTF-8 bytes of the text with that member removed (the closing brace restored). Verify against the
+    keys from `GET /v1/keys`. Do **not** re-serialise the JSON before verifying; slice the received text. The REST
+    response therefore carries each corridor as a *string* (`messages[]`), identical to the MQTT payload.
+
+    **Freshness.** A corridor is valid for `ttl_s` seconds (10) from `t_ms`; reject anything older, anything with `ttl_s` > 60,
+    any `seq` not greater than the last seen for that `vehicle`, and any `t_ms` more than 5 s in the future.
+
+    **Topics (MQTT, alternative to polling).** `corridor/v1/<geohash5>` (geohash length 5, about 4.9 x 4.7 km at Hyderabad).
+    Subscribe to your cell and its 8 neighbours. Exact topics only; wildcards are refused. Clients cannot publish. QoS 0, not retained.
+  license:
+    name: UNLICENSED (draft)
+servers:
+  - url: http://127.0.0.1:8080
+    description: Local development. No TLS in this build; put a TLS terminator in front for any real deployment.
+security:
+  - ApiKey: []
+tags:
+  - name: Corridors
+  - name: Keys
+  - name: Outcomes
+  - name: Crew
+    description: Used by the ambulance operator's crew app, not by partners.
+paths:
+  /v1/health:
+    get:
+      summary: Liveness and which map is loaded
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, map, router]
+                properties:
+                  ok: { type: boolean }
+                  map:
+                    type: string
+                    enum: [osm, synthetic]
+                    description: "`synthetic` means invented roads for tests; never use for alerts."
+                  router: { type: string, enum: [osrm, synthetic] }
+  /v1/keys:
+    get:
+      tags: [Keys]
+      summary: Public keys that verify corridors
+      description: Ed25519 public keys as RFC 8037 OKP JWKs. `x` is the raw 32-byte key, base64url. Bundle these in the driver app and refresh occasionally; match on `kid`.
+      security: []
+      responses:
+        '200':
+          description: Key document
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KeyDoc' }
+  /v1/corridors:
+    get:
+      tags: [Corridors]
+      summary: Current unexpired corridors touching a geohash cell
+      description: Needs scope `corridors:read`. Poll no faster than 1 per second; prefer the MQTT topic for latency. Expired corridors (TTL) are not returned.
+      parameters:
+        - name: cell
+          in: query
+          required: true
+          schema: { type: string, pattern: '^[0123456789bcdefghjkmnpqrstuvwxyz]{5}$' }
+          example: tepf8
+      responses:
+        '200':
+          description: Zero or more signed corridors
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cell, now_ms, ttl_s, messages]
+                properties:
+                  cell: { type: string }
+                  now_ms: { type: integer, format: int64, description: Server clock, unix ms. }
+                  ttl_s: { type: integer }
+                  messages:
+                    type: array
+                    description: Each item is a signed wire message (a JSON text, see Corridor), byte-for-byte as published to MQTT.
+                    items: { type: string }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/outcomes:
+    post:
+      tags: [Outcomes]
+      summary: Report aggregated alert outcomes (counts only, optional)
+      description: |
+        Needs scope `outcomes:write`. One row per (geohash cell, hour). Counts only: any other field is rejected with 400, so
+        device ids, coordinates and per-event rows cannot be sent by mistake. Off unless you choose to send it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OutcomeIn' }
+      responses:
+        '202': { description: Accepted }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+    get:
+      tags: [Outcomes]
+      summary: Read aggregated outcomes for a cell
+      description: Needs scope `outcomes:read`. Rows with fewer than `k_min` alerts are returned as `suppressed` without numbers (design choice, not a legal threshold).
+      parameters:
+        - name: cell
+          in: query
+          required: true
+          schema: { type: string, pattern: '^[0123456789bcdefghjkmnpqrstuvwxyz]{5}$' }
+      responses:
+        '200':
+          description: Aggregates
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  cell: { type: string }
+                  k_min: { type: integer, example: 5 }
+                  rows:
+                    type: array
+                    items:
+                      oneOf:
+                        - $ref: '#/components/schemas/OutcomeRow'
+                        - $ref: '#/components/schemas/OutcomeSuppressed'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /v1/crew/report:
+    post:
+      tags: [Crew]
+      summary: Signed ambulance position report (crew device -> backend)
+      description: |
+        Authenticated only by the Ed25519 signature of a crew device key registered by the operator. Body is the signed wire text
+        (`sig` last member). Allow-listed fields only; anything else (for example patient data) is rejected. Positions older than 10 s,
+        more than 5 s in the future, or with a `seq` not greater than the last accepted for that vehicle are rejected.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CrewReport' }
+      security: []
+      responses:
+        '202':
+          description: Accepted (`dropped: superseded` if a newer report for the same vehicle replaced it while a route was being computed)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  seq: { type: integer, format: int64, nullable: true, description: Sequence number of the corridor published. }
+                  dropped: { type: string, nullable: true }
+        '400': { description: Schema violation (`invalid`) }
+        '401': { description: Bad signature, unknown or revoked key, stale or future timestamp }
+        '409': { description: Replay (seq not increasing) }
+        '503': { description: Route could not be computed (OSRM down); nothing published; fail silent }
+components:
+  securitySchemes:
+    ApiKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: 'Read-only partner token. The header `Authorization: Bearer <token>` is accepted too. Tokens are stored hashed server-side.'
+  responses:
+    BadRequest:
+      description: Bad request
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: Missing or invalid API key
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: Token lacks the required scope
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    RateLimited:
+      description: Rate limit exceeded (per token, token bucket)
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+    KeyDoc:
+      type: object
+      properties:
+        alg: { type: string, example: Ed25519 }
+        format: { type: string }
+        keys:
+          type: array
+          items:
+            type: object
+            required: [kid, kty, crv, x]
+            properties:
+              kid: { type: string, example: srv-2026-12-16 }
+              kty: { type: string, enum: [OKP] }
+              crv: { type: string, enum: [Ed25519] }
+              x: { type: string, description: 'Raw 32-byte public key, base64url (43 chars).' }
+              spki_b64: { type: string, description: 'DER SubjectPublicKeyInfo, base64 (44 bytes: 12-byte prefix + key).' }
+              not_before: { type: string, nullable: true }
+              not_after: { type: string, nullable: true }
+    Corridor:
+      description: |
+        The signed message (shown parsed; on the wire it is a JSON text ending in `,"sig":"..."}`). Compatible with the draft in
+        docs/mvp_architecture.md; fields marked (+) are additive. `layer` is the OSM layer (0 ground, 1 flyover/bridge, -1 tunnel);
+        `layer_src` says whether it came from a tag, was inferred from bridge/tunnel, defaulted to 0, or is unknown (then `layer` is null
+        and a phone must not alert). `way_id` 0 means no OSM way matched: never alert on it.
+      type: object
+      required: [v, kid, vehicle, seq, t, t_ms, ttl_s, state, siren, segments, pos, sig]
+      properties:
+        v: { type: integer, enum: [1] }
+        kid: { type: string, description: '(+) Key id; pick the verification key by it.' }
+        vehicle: { type: string, example: AMB-017, description: Operator code, not a registration number. }
+        seq: { type: integer, format: int64, description: Strictly increasing per vehicle (millisecond-clock seeded, restart-proof). }
+        t: { type: integer, description: Unix seconds. }
+        t_ms: { type: integer, format: int64, description: '(+) Unix milliseconds of signing.' }
+        ttl_s: { type: integer, example: 10 }
+        state: { type: string, enum: [EMERGENCY_RUN, ENDED, CANCELLED] }
+        siren: { type: boolean, description: '(+) Siren/flasher on. Alert only if true. When false, `segments` is empty.' }
+        map: { type: string, enum: [osm, synthetic], description: '(+) `synthetic` = invented test roads; ignore in production.' }
+        lookahead_m: { type: integer, description: '(+) Length of road covered, 300-800 m (less only if the route ends).' }
+        segments:
+          type: array
+          items: { $ref: '#/components/schemas/Segment' }
+        pos:
+          type: object
+          required: [lat, lon, speed_mps, heading_deg]
+          properties:
+            lat: { type: number }
+            lon: { type: number }
+            speed_mps: { type: number }
+            heading_deg: { type: number }
+        sig: { type: string, description: 'base64url Ed25519 signature, 86 chars; always the last member.' }
+    Segment:
+      type: object
+      required: [way_id, layer, dir, s0_m, s1_m, eta_s, geom]
+      properties:
+        way_id: { type: integer, format: int64, description: OSM way id (0 = unmatched). }
+        layer: { type: integer, nullable: true }
+        layer_src: { type: string, enum: [tag, inferred, default, unknown] }
+        bridge: { type: boolean }
+        tunnel: { type: boolean }
+        oneway: { type: boolean }
+        dir: { type: integer, minimum: 0, maximum: 359, description: Direction of travel, degrees clockwise from north. }
+        s0_m: { type: integer, description: Metres ahead of the ambulance where the segment starts (0 = at the ambulance). }
+        s1_m: { type: integer }
+        eta_s: { type: number, description: Seconds until the ambulance reaches the segment start (constant-speed estimate, not validated). }
+        eta_end_s: { type: number, description: '(+) Seconds until the ambulance reaches the segment end.' }
+        geom:
+          type: array
+          description: '(+) Polyline [lat, lon], 5 decimals (about 1 m). Lets a phone without a tile index test position and TTA.'
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items: { type: number }
+    CrewReport:
+      type: object
+      additionalProperties: false
+      required: [v, vehicle, seq, t_ms, state, siren, pos, sig]
+      properties:
+        v: { type: integer, enum: [1] }
+        vehicle: { type: string, pattern: '^[A-Za-z0-9_-]{1,32}$' }
+        seq: { type: integer, format: int64, description: Must be greater than the last accepted seq for this vehicle. A millisecond clock works. }
+        t_ms: { type: integer, format: int64 }
+        state: { type: string, enum: [EMERGENCY_RUN, ENDED, CANCELLED] }
+        siren: { type: boolean }
+        pos:
+          type: object
+          additionalProperties: false
+          required: [lat, lon, speed_mps, heading_deg]
+          properties:
+            lat: { type: number, minimum: -90, maximum: 90 }
+            lon: { type: number, minimum: -180, maximum: 180 }
+            speed_mps: { type: number, minimum: 0, maximum: 70 }
+            heading_deg: { type: number, minimum: 0, maximum: 360 }
+        dest:
+          type: object
+          description: Destination point chosen from a list (hospital). Required on the first report of a run; not linked to any case.
+          additionalProperties: false
+          required: [lat, lon]
+          properties:
+            lat: { type: number }
+            lon: { type: number }
+        sig: { type: string }
+    OutcomeIn:
+      type: object
+      additionalProperties: false
+      required: [cell, window_start, alerts_shown, slowed_or_moved]
+      properties:
+        cell: { type: string, pattern: '^[0123456789bcdefghjkmnpqrstuvwxyz]{5}$' }
+        window_start: { type: integer, description: Unix seconds, must be a multiple of 3600. }
+        alerts_shown: { type: integer, minimum: 0, maximum: 1000000 }
+        slowed_or_moved: { type: integer, minimum: 0, description: Must not exceed alerts_shown. }
+    OutcomeRow:
+      type: object
+      properties:
+        cell: { type: string }
+        window_start: { type: integer }
+        alerts_shown: { type: integer }
+        slowed_or_moved: { type: integer }
+    OutcomeSuppressed:
+      type: object
+      properties:
+        cell: { type: string }
+        window_start: { type: integer }
+        suppressed: { type: boolean, enum: [true] }

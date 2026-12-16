@@ -7,7 +7,7 @@ import { SimCrewDevice } from '../src/sim.js';
 import { CorridorVerifier, matchPointInCorridor } from '../src/matcher.js';
 import { geohashEncode, geohashNeighbourhood } from '../src/geo.js';
 import { sha256hex } from '../src/partners.js';
-import { graph, xy, EB_Y, WB_Y, ambulanceAt, WAY } from './helpers.js';
+import { graph, router, xy, EB_Y, WB_Y, ambulanceAt, WAY } from './helpers.js';
 
 const clock = { t: 1_800_000_000_000 };
 let srv; let base; let dev; let partnerToken; let keyDoc;
@@ -40,7 +40,8 @@ async function phone(centerLat, centerLon) {
 }
 
 before(async () => {
-  srv = await startServer({ ephemeral: true, httpPort: 0, mqttPort: 0, wsPort: 0, now: () => clock.t, adminToken: 'adm' });
+  // pin the SYNTHETIC graph so this test is hermetic even when a real OSM index and OSRM are present on the machine
+  srv = await startServer({ graph, router, ephemeral: true, httpPort: 0, mqttPort: 0, wsPort: 0, now: () => clock.t, adminToken: 'adm' });
   base = `http://127.0.0.1:${srv.httpPort}`;
   dev = new SimCrewDevice('AMB-017', { now: () => clock.t });
   srv.registry.register('AMB-017', dev.publicB64u);
