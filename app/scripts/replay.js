@@ -72,7 +72,7 @@ async function main() {
   const baseUrl = opt('url', 'http://localhost:3000');
   let code = opt('code', process.env.OPERATOR_CODE);
   if (!code) {
-    const f = process.env.OPERATORS_FILE || path.join(__dirname, '..', 'var', 'operators.json');
+    const f = process.env.OPERATORS_FILE || path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'var'), 'operators.json');
     try { code = JSON.parse(fs.readFileSync(f, 'utf8'))[0].code; } catch { /* handled below */ }
   }
   if (!code) { console.error('No operator code. Start the server once (it creates var/operators.json) or pass --code.'); process.exit(1); }
