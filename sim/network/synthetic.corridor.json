@@ -1,0 +1,44 @@
+{
+ "label": "SYNTHETIC (not Hyderabad)",
+ "net": "synthetic.net.xml",
+ "edges": [
+  "A_J1",
+  "J1_J2",
+  "J2_J3",
+  "J3_B"
+ ],
+ "junctions": [
+  "J1",
+  "J2",
+  "J3"
+ ],
+ "cross_in": {
+  "J1": [
+   "N1_J1",
+   "S1_J1"
+  ],
+  "J2": [
+   "N2_J2",
+   "S2_J2"
+  ],
+  "J3": [
+   "N3_J3",
+   "S3_J3"
+  ]
+ },
+ "cross_out": {
+  "J1": [
+   "J1_N1",
+   "J1_S1"
+  ],
+  "J2": [
+   "J2_N2",
+   "J2_S2"
+  ],
+  "J3": [
+   "J3_N3",
+   "J3_S3"
+  ]
+ },
+ "length_m": 3000
+}
