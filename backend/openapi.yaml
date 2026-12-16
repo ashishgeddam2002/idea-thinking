@@ -85,7 +85,7 @@ paths:
                 required: [cell, now_ms, ttl_s, messages]
                 properties:
                   cell: { type: string }
-                  now_ms: { type: integer, format: int64, description: Server clock, unix ms. }
+                  now_ms: { type: integer, format: int64, description: 'Server clock, unix ms.' }
                   ttl_s: { type: integer }
                   messages:
                     type: array
@@ -157,7 +157,7 @@ paths:
       security: []
       responses:
         '202':
-          description: Accepted (`dropped: superseded` if a newer report for the same vehicle replaced it while a route was being computed)
+          description: 'Accepted. `dropped` is `superseded` if a newer report for the same vehicle replaced this one while a route was being computed.'
           content:
             application/json:
               schema:
@@ -167,7 +167,7 @@ paths:
                   seq: { type: integer, format: int64, nullable: true, description: Sequence number of the corridor published. }
                   dropped: { type: string, nullable: true }
         '400': { description: Schema violation (`invalid`) }
-        '401': { description: Bad signature, unknown or revoked key, stale or future timestamp }
+        '401': { description: 'Bad signature, unknown or revoked key, stale or future timestamp' }
         '409': { description: Replay (seq not increasing) }
         '503': { description: Route could not be computed (OSRM down); nothing published; fail silent }
 components:
@@ -226,8 +226,8 @@ components:
       properties:
         v: { type: integer, enum: [1] }
         kid: { type: string, description: '(+) Key id; pick the verification key by it.' }
-        vehicle: { type: string, example: AMB-017, description: Operator code, not a registration number. }
-        seq: { type: integer, format: int64, description: Strictly increasing per vehicle (millisecond-clock seeded, restart-proof). }
+        vehicle: { type: string, example: AMB-017, description: 'Operator code, not a registration number.' }
+        seq: { type: integer, format: int64, description: 'Strictly increasing per vehicle (millisecond-clock seeded, restart-proof).' }
         t: { type: integer, description: Unix seconds. }
         t_ms: { type: integer, format: int64, description: '(+) Unix milliseconds of signing.' }
         ttl_s: { type: integer, example: 10 }
@@ -257,10 +257,10 @@ components:
         bridge: { type: boolean }
         tunnel: { type: boolean }
         oneway: { type: boolean }
-        dir: { type: integer, minimum: 0, maximum: 359, description: Direction of travel, degrees clockwise from north. }
+        dir: { type: integer, minimum: 0, maximum: 359, description: 'Direction of travel, degrees clockwise from north.' }
         s0_m: { type: integer, description: Metres ahead of the ambulance where the segment starts (0 = at the ambulance). }
         s1_m: { type: integer }
-        eta_s: { type: number, description: Seconds until the ambulance reaches the segment start (constant-speed estimate, not validated). }
+        eta_s: { type: number, description: 'Seconds until the ambulance reaches the segment start (constant-speed estimate, not validated).' }
         eta_end_s: { type: number, description: '(+) Seconds until the ambulance reaches the segment end.' }
         geom:
           type: array
@@ -305,7 +305,7 @@ components:
       required: [cell, window_start, alerts_shown, slowed_or_moved]
       properties:
         cell: { type: string, pattern: '^[0123456789bcdefghjkmnpqrstuvwxyz]{5}$' }
-        window_start: { type: integer, description: Unix seconds, must be a multiple of 3600. }
+        window_start: { type: integer, description: 'Unix seconds, must be a multiple of 3600.' }
         alerts_shown: { type: integer, minimum: 0, maximum: 1000000 }
         slowed_or_moved: { type: integer, minimum: 0, description: Must not exceed alerts_shown. }
     OutcomeRow:

@@ -147,6 +147,23 @@ test('E2E: broker is read-only and wildcard-free; clients cannot publish or subs
   await ph.close();
 });
 
+test('MQTT over WebSocket (browser/PWA partners): same rules, receives a verified corridor', async () => {
+  clock.t += 2000;
+  const [aLat, aLon] = xy(500, EB_Y);
+  const cell = geohashEncode(aLat, aLon, 5);
+  const ws = await mqtt.connectAsync(`ws://127.0.0.1:${srv.wsPort}`, { protocolVersion: 4 });
+  const got = [];
+  ws.on('message', (t, p) => got.push(p.toString('utf8')));
+  assert.deepEqual(await granted(ws, [`corridor/v1/${cell}`, 'corridor/v1/#']), [0, 128]);
+  await post('/v1/crew/report', dev.report({ ...pos(500), dest }));
+  await sleep(150);
+  assert.equal(got.length, 1);
+  assert.equal(new CorridorVerifier(keyDoc).verify(got[0], clock.t).ok, true);
+  await ws.endAsync(true);
+  clock.t += 2000;
+  await post('/v1/crew/report', dev.report({ ...pos(500), state: 'CANCELLED', siren: false }));
+});
+
 test('Partner API: auth, scopes, GET /v1/corridors?cell= returns signed messages that verify; TTL empties it', async () => {
   clock.t += 2000;
   const r0 = await post('/v1/crew/report', dev.report({ ...pos(500), dest }));
