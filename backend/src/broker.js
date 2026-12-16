@@ -39,7 +39,8 @@ export async function createBroker({ partners, mqttPort = 1883, wsPort = 8083, h
     },
   });
 
-  const tcp = net.createServer(aedes.handle);
+  const sockets = new Set();
+  const tcp = net.createServer((sock) => { sockets.add(sock); sock.on('close', () => sockets.delete(sock)); aedes.handle(sock); });
   const httpServer = http.createServer((req, res) => { res.writeHead(426); res.end('MQTT over WebSocket only'); });
   const wss = new WebSocketServer({ server: httpServer, handleProtocols: (p) => (p.has('mqtt') ? 'mqtt' : false) });
   wss.on('connection', (ws, req) => aedes.handle(createWebSocketStream(ws), req));
@@ -54,6 +55,7 @@ export async function createBroker({ partners, mqttPort = 1883, wsPort = 8083, h
     publish: (topic, payload) => new Promise((resolve, reject) => aedes.publish({ topic, payload: Buffer.from(payload), qos: 0, retain: false }, (e) => (e ? reject(e) : resolve()))),
     async close() {
       wss.clients.forEach((c) => c.terminate());
+      sockets.forEach((sk) => sk.destroy());
       await new Promise((r) => wss.close(r));
       await new Promise((r) => httpServer.close(r));
       await new Promise((r) => tcp.close(r));

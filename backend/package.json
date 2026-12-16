@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test --test-reporter=spec test/",
+    "test": "node --test --test-timeout=30000 --test-reporter=spec \"test/*.test.js\"",
     "keygen": "node scripts/keygen.js",
     "keys": "node scripts/keys.js",
     "build-index": "node scripts/build_way_index.js",

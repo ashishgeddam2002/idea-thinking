@@ -160,3 +160,24 @@ test('distance sanity: corridor length equals haversine along the way (within 2%
   const straight = haversine(first, last); // route is straight east here
   assert.ok(Math.abs(straight - c.lookahead_m) / c.lookahead_m < 0.02, `${straight} vs ${c.lookahead_m}`);
 });
+
+test('layer defence in depth: each check works alone (snap filter AND corridor-segment layer comparison)', async () => {
+  const plan = await eastbound();
+  const c = buildCorridor(plan, ambulanceAt(500, 12));
+  const nowMs = 1_000_000;
+  const corridor = { state: 'EMERGENCY_RUN', siren: true, t_ms: nowMs, ttl_s: 10, segments: c.segments };
+  const [la, lo] = xy(1000, EB_Y);
+  // (a) snap filter alone: a map whose snap() ignores layers would return the at-grade way, which is not in the corridor -> still no match
+  const noLayerSnap = { snap: (p, h) => ({ wayId: WAY.EB_UNDER, idx: 0, dist: 0 }) };
+  assert.equal(matchPointInCorridor(corridor, noLayerSnap, { lat: la, lon: lo, heading_deg: 90, layer: 0 }, nowMs).match, false);
+  // (b) segment-layer comparison alone: if a (buggy) snap returned the FLYOVER way for a phone that says layer 0, the layer comparison must still refuse
+  const wrongSnap = { snap: () => ({ wayId: WAY.EB_FLY, idx: 0, dist: 0 }) };
+  const r = matchPointInCorridor(corridor, wrongSnap, { lat: la, lon: lo, heading_deg: 90, layer: 0 }, nowMs);
+  assert.equal(r.match, false);
+  // sanity: same wrong snap but with the phone really on layer 1 does match
+  assert.equal(matchPointInCorridor(corridor, wrongSnap, { lat: la, lon: lo, heading_deg: 90, layer: 1 }, nowMs).match, true);
+  // and the real graph snap filter alone refuses to snap a layer-0 phone to the flyover way
+  const s = graph.snap(xy(1000, EB_Y), 90, 0);
+  assert.notEqual(s.wayId, WAY.EB_FLY);
+  assert.equal(graph.snap(xy(1000, EB_Y), 90, 1).wayId, WAY.EB_FLY);
+});
