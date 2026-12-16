@@ -1,0 +1,10 @@
+> Task :core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+SCENARIO car_moving: events=[8s:MOVE_LEFT, 67s:MOVE_LEFT_STOP, 75s:PASSED] rejected={} last='SIM-001: run ended or siren off'
+SCENARIO gridlock: events=[16s:STAY_PUT, 80s:PASSED] rejected={} last='SIM-001: run ended or siren off'
+SCENARIO feed_lost: events=[0s:MOVE_LEFT] rejected={} last='SIM-001: corridor expired'
+SCENARIO parallel_road: events=[] rejected={} last='SIM-001: run ended or siren off'
+SCENARIO opposite_direction: events=[] rejected={} last='SIM-001: run ended or siren off'
+SCENARIO flyover_layer: events=[] rejected={} last='SIM-001: run ended or siren off'
+SCENARIO layer_unknown: events=[] rejected={} last='SIM-001: run ended or siren off'
+SCENARIO forged_signature: events=[] rejected={BAD_SIGNATURE=46} last='rejected corridor: bad_signature'
+BUILD SUCCESSFUL in 2s

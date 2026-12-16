@@ -27,7 +27,7 @@ const report = (x, speed = 12, extra = {}) => {
 };
 const fixtures = { clock_ms: clock.t, steps: [] };
 // Ambulance eastbound at 12 m/s, reports every 2 s from x=0 (before the flyover).
-for (const [i, x] of [0, 24, 48].entries()) {
+for (const [i, x] of [0, 24, 48, 700].entries()) {
   published.length = 0;
   const res = await engine.ingest(report(x));
   if (!res.ok) throw new Error('ingest failed ' + JSON.stringify(res));
@@ -38,7 +38,7 @@ for (const [i, x] of [0, 24, 48].entries()) {
 published.length = 0;
 await engine.ingest(dev.report({ state: 'ENDED', siren: false, lat: xy(72, EB_Y)[0], lon: xy(72, EB_Y)[1], speed_mps: 0, heading_deg: 90 }));
 fixtures.ended = { t_ms: clock.t, raw: published[0] };
-fixtures.phone_positions = Object.fromEntries([200, 400, 600].map((x) => [`eb_x${x}`, { x, lat: xy(x, EB_Y)[0], lon: xy(x, EB_Y)[1], heading_deg: 90 }]));
+fixtures.phone_positions = Object.fromEntries([200, 400, 600, 1100].map((x) => [`eb_x${x}`, { x, lat: xy(x, EB_Y)[0], lon: xy(x, EB_Y)[1], heading_deg: 90 }]));
 fixtures.ways = WAY;
 fs.writeFileSync(path.join(out, 'keys.json'), JSON.stringify(publicKeyDoc([{ kid, publicKey }]), null, 2));
 fs.writeFileSync(path.join(out, 'corridors.json'), JSON.stringify(fixtures, null, 2));

@@ -1,0 +1,15 @@
+{
+  "alg": "Ed25519",
+  "format": "x = raw 32-byte public key, base64url (RFC 8037 OKP JWK); spki_b64 = DER SubjectPublicKeyInfo, base64",
+  "keys": [
+    {
+      "kid": "fixture-key-1",
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "GTEfCie_FEtLxeRwQMrsP4bWW9U8MEYKqA2jrS7c9jw",
+      "spki_b64": "MCowBQYDK2VwAyEAGTEfCie/FEtLxeRwQMrsP4bWW9U8MEYKqA2jrS7c9jw=",
+      "not_before": null,
+      "not_after": null
+    }
+  ]
+}

@@ -17,6 +17,7 @@ dependencies {
     // Pure JVM: no Android classes, so the matching logic runs under plain `gradle test`.
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.tink.android) // Ed25519 verify (and sign, for the simulator). Pure Java, works on Android API 21+.
+    testImplementation(kotlin("test"))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
