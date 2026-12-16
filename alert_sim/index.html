@@ -182,7 +182,7 @@ function reset() {
   render();
 }
 function render() {
-  var s = st; view.draw({ scenario: s.sc, gap: s.gap, dx: s.dx, ax: s.ax, road: s.road, lightsOn: s.sc !== 'no_alert', flash: !reduce && Math.floor(s.t * 4) % 2 === 0, driverY: 0.72 });
+  var s = st; view.draw({ scenario: s.sc, gap: s.gap, dx: s.dx, ax: s.ax, road: s.road, lightsOn: s.sc !== 'no_alert', flash: !reduce && Math.floor(performance.now() / 250) % 2 === 0, /* real time, not simulated time: 2 Hz at every speed setting */ driverY: 0.72 });
 }
 function say(k, d) {
   var L = C.STRINGS[lang()], txt = L['c' + k].replace('{d}', String(d));
